@@ -34,11 +34,14 @@ jobs:
           export KBUILD_BUILD_HOST=github
 
           make O=out ARCH=arm64 lineageos_judyp_defconfig
+          ./scripts/config --file out/.config -d COMPAT_VDSO
+          make O=out ARCH=arm64 olddefconfig
 
           make -j$(nproc --all) O=out \
             ARCH=arm64 \
             CC=clang \
             CLANG_TRIPLE=aarch64-linux-gnu- \
+            CLANG_TRIPLE_ARM32=arm-linux-gnueabi- \
             CROSS_COMPILE=aarch64-linux-gnu- \
             CROSS_COMPILE_ARM32=arm-linux-gnueabi- \
             CROSS_COMPILE_COMPAT=arm-linux-gnueabi- \
