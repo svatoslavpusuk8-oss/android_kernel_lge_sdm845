@@ -15,7 +15,7 @@ jobs:
       - name: Install build dependencies and toolchain
         run: |
           sudo apt-get update
-          sudo apt-get install -y bc bison build-essential ccache clang curl flex gcc-aarch64-linux-gnu gcc-arm-linux-gnueabi git libelf-dev libssl-dev lld llvm python2 python3 tar unzip wget zip zstd
+          sudo apt-get install -y bc bison build-essential ccache clang curl flex gcc-aarch64-linux-gnu gcc-arm-linux-gnueabi binutils-aarch64-linux-gnu binutils-arm-linux-gnueabi git libelf-dev libssl-dev lld llvm python2 python3 tar unzip wget zip zstd
 
       - name: Apply Adreno 630 810MHz OC Patch
         run: |
@@ -41,6 +41,7 @@ jobs:
             CLANG_TRIPLE=aarch64-linux-gnu- \
             CROSS_COMPILE=aarch64-linux-gnu- \
             CROSS_COMPILE_ARM32=arm-linux-gnueabi- \
+            CROSS_COMPILE_COMPAT=arm-linux-gnueabi- \
             LD=ld.lld \
             AR=llvm-ar \
             NM=llvm-nm \
