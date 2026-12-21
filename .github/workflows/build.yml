@@ -10,12 +10,9 @@ jobs:
       - name: Checkout kernel
         uses: actions/checkout@v4
 
-      - name: Check defconfig and GPU tables
+      - name: Check exact lines
         run: |
-          echo "=== DEFCONFIG ==="
-          ls arch/arm64/configs/*judyp*
-          echo "=== GPUCC ==="
-          sed -n '350,415p' drivers/clk/qcom/gpucc-sdm845.c
-          sed -n '650,670p' drivers/clk/qcom/gpucc-sdm845.c
-          echo "=== GPU DTSI ==="
-          grep -rn -C 15 "2a51bd80" arch/arm64/boot/dts/qcom/ || true
+          echo "=== GPUCC 710 ==="
+          grep -n -C 12 "710000000" drivers/clk/qcom/gpucc-sdm845.c
+          echo "=== DTS 710 ==="
+          grep -rn -C 12 "710000000" arch/arm64/boot/dts/
