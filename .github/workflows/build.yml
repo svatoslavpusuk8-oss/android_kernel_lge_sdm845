@@ -15,6 +15,7 @@ jobs:
           echo "=== DEFCONFIG ==="
           ls arch/arm64/configs/*judyp*
           echo "=== GPUCC ==="
-          grep -n -C 15 "710000000" drivers/clk/qcom/gpucc-sdm845.c
+          sed -n '350,415p' drivers/clk/qcom/gpucc-sdm845.c
+          sed -n '650,670p' drivers/clk/qcom/gpucc-sdm845.c
           echo "=== GPU DTSI ==="
-          grep -n -C 20 "710000000" arch/arm64/boot/dts/qcom/sdm845-gpu.dtsi
+          grep -rn -C 15 "2a51bd80" arch/arm64/boot/dts/qcom/ || true
