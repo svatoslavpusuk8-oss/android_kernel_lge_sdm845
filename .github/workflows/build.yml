@@ -1,18 +1,75 @@
-name: Check and Build Judyp GPU OC
+name: Build Judyp 810MHz Kernel
 
 on:
   workflow_dispatch:
 
 jobs:
-  inspect:
+  build:
     runs-on: ubuntu-22.04
     steps:
-      - name: Checkout kernel
+      - name: Checkout kernel source
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
 
-      - name: Check exact lines
+      - name: Install build dependencies
         run: |
-          echo "=== GPUCC 710 ==="
-          grep -n -C 12 "710000000" drivers/clk/qcom/gpucc-sdm845.c
-          echo "=== DTS 710 ==="
-          grep -rn -C 12 "710000000" arch/arm64/boot/dts/
+          sudo apt-get update
+          sudo apt-get install -y bc bison build-essential ccache curl flex git libelf-dev libssl-dev lld python2 python3 tar unzip wget zip zstd
+
+      - name: Download Proton Clang toolchain
+        run: |
+          mkdir -p $HOME/toolchains/proton-clang
+          git clone --depth=1 https://github.com $HOME/toolchains/proton-clang
+
+      - name: Apply Adreno 630 810MHz OC Patch
+        run: |
+          sed -i 's/710000000/810000000/g' drivers/clk/qcom/gpucc-sdm845.c
+          sed -i 's/710000000/810000000/g' arch/arm64/boot/dts/qcom/sdm845-v2.dtsi
+          echo "=== Проверка патча в gpucc-sdm845.c ==="
+          grep -n "810000000" drivers/clk/qcom/gpucc-sdm845.c
+          echo "=== Проверка патча в sdm845-v2.dtsi ==="
+          grep -n "810000000" arch/arm64/boot/dts/qcom/sdm845-v2.dtsi
+
+      - name: Compile Kernel (lineageos_judyp_defconfig)
+        run: |
+          export PATH="$HOME/toolchains/proton-clang/bin:$PATH"
+          export ARCH=arm64
+          export SUBARCH=arm64
+          export KBUILD_BUILD_USER=judyp
+          export KBUILD_BUILD_HOST=github
+
+          make O=out ARCH=arm64 lineageos_judyp_defconfig
+
+          make -j$(nproc --all) O=out \
+            ARCH=arm64 \
+            CC=clang \
+            CLANG_TRIPLE=aarch64-linux-gnu- \
+            CROSS_COMPILE=aarch64-linux-gnu- \
+            CROSS_COMPILE_ARM32=arm-linux-gnueabi- \
+            LD=ld.lld \
+            AR=llvm-ar \
+            NM=llvm-nm \
+            OBJCOPY=llvm-objcopy \
+            OBJDUMP=llvm-objdump \
+            STRIP=llvm-strip \
+            Image.gz-dtb
+
+          ls -lh out/arch/arm64/boot/Image.gz-dtb
+
+      - name: Package AnyKernel3 Zip
+        run: |
+          git clone --depth=1 https://github.com AnyKernel3
+          rm -rf AnyKernel3/.git AnyKernel3/modules AnyKernel3/patch AnyKernel3/ramdisk
+          cp out/arch/arm64/boot/Image.gz-dtb AnyKernel3/
+          sed -i 's/do.devicecheck=1/do.devicecheck=0/g' AnyKernel3/anykernel.sh
+          sed -i 's/is_slot_device=0/is_slot_device=1/g' AnyKernel3/anykernel.sh
+          sed -i 's|block=/dev/block/platform/omap/omap_hsmmc.0/by-name/boot;|block=/dev/block/bootdevice/by-name/boot;|g' AnyKernel3/anykernel.sh
+          cd AnyKernel3
+          zip -r9 ../AnyKernel3-judyp-810MHz.zip * -x .git README.md *placeholder
+
+      - name: Upload Kernel Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: AnyKernel3-judyp-810MHz
+          path: AnyKernel3-judyp-810MHz.zip
