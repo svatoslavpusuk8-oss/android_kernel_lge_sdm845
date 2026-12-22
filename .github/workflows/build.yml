@@ -19,12 +19,12 @@ jobs:
 
       - name: Apply Adreno 630 810MHz OC Patch
         run: |
-          sed -i 's/710000000/850000000/g' drivers/clk/qcom/gpucc-sdm845.c
-          sed -i 's/710000000/850000000/g' arch/arm64/boot/dts/qcom/sdm845-v2.dtsi
+          sed -i 's/710000000/845000000/g' drivers/clk/qcom/gpucc-sdm845.c
+          sed -i 's/710000000/845000000/g' arch/arm64/boot/dts/qcom/sdm845-v2.dtsi
           echo "=== Проверка патча в gpucc-sdm845.c ==="
-          grep -n "850000000" drivers/clk/qcom/gpucc-sdm845.c
+          grep -n "845000000" drivers/clk/qcom/gpucc-sdm845.c
           echo "=== Проверка патча в sdm845-v2.dtsi ==="
-          grep -n "850000000" arch/arm64/boot/dts/qcom/sdm845-v2.dtsi
+          grep -n "845000000" arch/arm64/boot/dts/qcom/sdm845-v2.dtsi
 
       - name: Compile Kernel (lineageos_judyp_defconfig)
         run: |
